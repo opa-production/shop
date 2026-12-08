@@ -20,7 +20,7 @@ charged. Add `?demo=1` to use demo mode on a deployed copy.
 
 ## Change products or prices
 
-Edit `products.js`. Product photos live in `assets/products/` (640 by 800 WebP).
+Edit `products.js`. The product designs are the `assets/Ardena ... .png` originals, exported to `assets/products/` as square WebP (`name.webp` at 1080 px, `name-sm.webp` at 480 px).
 Prices must also match the backend, which is the source of truth for totals.
 
 ## Deploy

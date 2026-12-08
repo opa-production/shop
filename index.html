@@ -163,6 +163,20 @@
       <div class="drawer-foot" id="drawerFoot"></div>
     </aside>
 
+    <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="viewerName" hidden>
+      <div class="viewer-panel">
+        <button type="button" class="icon-btn viewer-close" id="viewerClose" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+        <img id="viewerImg" src="" alt="" width="1080" height="1080" />
+        <div class="viewer-info">
+          <div class="card-row"><h2 id="viewerName"></h2><span class="price" id="viewerPrice"></span></div>
+          <p class="card-desc" id="viewerDesc"></p>
+          <button type="button" class="btn btn-dark" id="viewerShop">Choose options</button>
+        </div>
+      </div>
+    </div>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script src="config.js"></script>

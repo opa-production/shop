@@ -17,15 +17,15 @@ All endpoints are public (no login). CORS must allow `https://shop.ardena.co.ke`
 ```json
 {
   "items": [
-    { "sku": "hoodie-blue", "size": "L", "quantity": 1 },
-    { "sku": "cap-navy", "size": null, "quantity": 2 }
+    { "sku": "hoodie", "size": "L", "color": "Navy", "quantity": 1 },
+    { "sku": "cap", "size": null, "color": null, "quantity": 2 }
   ],
   "customer": { "name": "Jane Wanjiku", "phone": "254712345678", "email": "jane@example.com" },
   "delivery": { "method": "courier", "town": "Nairobi", "address": "Kilimani, Argwings Kodhek Rd", "notes": "" }
 }
 ```
 
-- `sku` values are the `id`s in `products.js`. `size` is required for apparel with sizes.
+- `sku` values are the `id`s in `products.js`. `size` is required for products with `sizes`, `color` for products with `colors` (hoodie: Blue, White, Navy; tee: White, Navy; bottle: Blue, Navy; wristband: Blue, White).
 - `delivery.method` is one of `pickup`, `nakuru`, `courier` (fees in `config.js`).
 - **The server must look up prices and delivery fees itself.** Never trust totals from the browser.
 

@@ -453,7 +453,12 @@ p {
 
 .card-media {
   position: relative;
-  aspect-ratio: 4 / 5;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: 14px;
   background: var(--paper);
@@ -473,7 +478,7 @@ p {
 .badge {
   position: absolute;
   top: 0.85rem;
-  left: 0.85rem;
+  right: 0.85rem;
   padding: 0.3rem 0.65rem;
   border-radius: 999px;
   background: var(--white);
@@ -551,6 +556,155 @@ p {
 
 .card .add {
   margin-top: auto;
+}
+
+
+.zoom {
+  position: absolute;
+  right: 0.85rem;
+  bottom: 0.85rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--charcoal);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+}
+
+.zoom svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.card-media:hover .zoom,
+.card-media:focus-visible .zoom {
+  opacity: 1;
+  transform: none;
+}
+
+.color {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 0.7rem 0 0.55rem;
+}
+
+.dot {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+
+.dot--blue { background: #1f5eff; }
+.dot--white { background: #ffffff; }
+.dot--navy { background: #16213f; }
+
+.colors + .sizes {
+  margin-top: 0;
+}
+
+/* ---------- design viewer ---------- */
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgba(10, 10, 12, 0.7);
+  opacity: 0;
+  transition: opacity 0.25s var(--ease);
+}
+
+.viewer.is-open {
+  opacity: 1;
+}
+
+.viewer-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  width: min(68rem, 100%);
+  max-height: calc(100svh - 3rem);
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--white);
+  transform: scale(0.98);
+  transition: transform 0.25s var(--ease);
+}
+
+.viewer.is-open .viewer-panel {
+  transform: none;
+}
+
+.viewer-panel img {
+  width: 100%;
+  height: 100%;
+  max-height: calc(100svh - 3rem);
+  object-fit: contain;
+  background: #0d1630;
+}
+
+.viewer-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 3.5rem 1.75rem 1.75rem;
+}
+
+.viewer-info h2 {
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.viewer-info .btn {
+  margin-top: auto;
+}
+
+.viewer-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+}
+
+@media (max-width: 760px) {
+  .viewer {
+    padding: 0.75rem;
+  }
+
+  .viewer-panel {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+
+  .viewer-panel img {
+    height: auto;
+  }
+
+  .viewer-info {
+    padding: 1.25rem;
+  }
+
+  .viewer-info .btn {
+    margin-top: 0.5rem;
+  }
+
+  .viewer-close {
+    background: rgba(255, 255, 255, 0.92);
+  }
 }
 
 /* ---------- info strip ---------- */
@@ -748,7 +902,7 @@ p {
 .line img {
   flex-shrink: 0;
   width: 72px;
-  height: 90px;
+  height: 72px;
   object-fit: cover;
   border-radius: 8px;
   background: var(--paper);

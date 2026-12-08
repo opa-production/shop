@@ -93,7 +93,7 @@
     return cart.filter(function (l) {
       return l && productById(l.id) && l.qty > 0;
     }).map(function (l) {
-      return { id: l.id, size: l.size || null, qty: Math.min(10, Math.max(1, parseInt(l.qty, 10) || 1)) };
+      return { id: l.id, size: l.size || null, color: l.color || null, qty: Math.min(10, Math.max(1, parseInt(l.qty, 10) || 1)) };
     });
   }
 
@@ -184,23 +184,32 @@
     var grid = $('#grid');
     grid.innerHTML = PRODUCTS.map(function (p) {
       var hidden = state.filter !== 'all' && p.category !== state.filter;
+      var colors = p.colors
+        ? '<div class="sizes colors" role="radiogroup" aria-label="Colour for ' + esc(p.name) + '">' +
+          p.colors.map(function (c, i) {
+            return '<button type="button" class="size color' + (i === 0 ? ' is-active' : '') + '" role="radio" aria-checked="' +
+              (i === 0) + '" data-color="' + esc(c) + '"><span class="dot dot--' + esc(c.toLowerCase()) + '"></span>' + esc(c) + '</button>';
+          }).join('') + '</div>'
+        : '';
       var sizes = p.sizes
         ? '<div class="sizes" role="radiogroup" aria-label="Size for ' + esc(p.name) + '">' +
           p.sizes.map(function (s, i) {
             return '<button type="button" class="size' + (i === 1 ? ' is-active' : '') + '" role="radio" aria-checked="' +
               (i === 1) + '" data-size="' + esc(s) + '">' + esc(s) + '</button>';
           }).join('') + '</div>'
-        : '<div class="sizes sizes--empty">One size</div>';
+        : (p.colors ? '' : '<div class="sizes sizes--empty">One size</div>');
       return (
         '<article class="card" data-id="' + esc(p.id) + '"' + (hidden ? ' hidden' : '') + '>' +
-        '<div class="card-media">' +
-        '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy" width="640" height="800" />' +
+        '<button type="button" class="card-media" data-view="' + esc(p.id) + '" aria-label="View the ' + esc(p.name) + ' design">' +
+        '<img src="' + esc(p.thumb) + '" srcset="' + esc(p.thumb) + ' 480w, ' + esc(p.image) + ' 1080w" ' +
+        'sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 420px" alt="' + esc(p.name) + '" loading="lazy" width="1080" height="1080" />' +
         (p.badge ? '<span class="badge">' + esc(p.badge) + '</span>' : '') +
-        '</div>' +
+        '<span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></span>' +
+        '</button>' +
         '<div class="card-body">' +
         '<div class="card-row"><h3>' + esc(p.name) + '</h3><span class="price">' + money(p.price) + '</span></div>' +
         '<p class="card-desc">' + esc(p.description) + '</p>' +
-        sizes +
+        colors + sizes +
         '<button type="button" class="btn btn-dark btn-block add">Add to cart</button>' +
         '</div></article>'
       );
@@ -208,6 +217,8 @@
   }
 
   function onGridClick(e) {
+    var view = e.target.closest('[data-view]');
+    if (view) { openViewer(view.getAttribute('data-view')); return; }
     var size = e.target.closest('.size');
     if (size) {
       $all('.size', size.parentNode).forEach(function (b) {
@@ -220,14 +231,20 @@
     if (!add) return;
     var card = add.closest('.card');
     var p = productById(card.getAttribute('data-id'));
-    var active = $('.size.is-active', card);
-    addToCart(p.id, p.sizes ? (active ? active.getAttribute('data-size') : p.sizes[0]) : null);
+    var activeSize = $('.size.is-active[data-size]', card);
+    var activeColor = $('.size.is-active[data-color]', card);
+    addToCart(
+      p.id,
+      p.sizes ? (activeSize ? activeSize.getAttribute('data-size') : p.sizes[0]) : null,
+      p.colors ? (activeColor ? activeColor.getAttribute('data-color') : p.colors[0]) : null
+    );
   }
 
-  function addToCart(id, size) {
-    var line = state.cart.find(function (l) { return l.id === id && l.size === size; });
+  function addToCart(id, size, color) {
+    color = color || null;
+    var line = state.cart.find(function (l) { return l.id === id && l.size === size && (l.color || null) === color; });
     if (line) line.qty = Math.min(10, line.qty + 1);
-    else state.cart.push({ id: id, size: size, qty: 1 });
+    else state.cart.push({ id: id, size: size, color: color, qty: 1 });
     saveCart();
     var btn = $('#cartButton');
     btn.classList.remove('bump');
@@ -242,6 +259,36 @@
     el.textContent = n;
     el.hidden = n === 0;
     $('#cartButton').setAttribute('aria-label', n ? 'Open cart, ' + n + ' items' : 'Open cart');
+  }
+
+  // ---------- design viewer ----------
+
+  var viewerReturn = null;
+
+  function openViewer(id) {
+    var p = productById(id);
+    if (!p) return;
+    viewerReturn = document.activeElement;
+    var v = $('#viewer');
+    $('#viewerImg').src = p.image;
+    $('#viewerImg').alt = p.name + ' design';
+    $('#viewerName').textContent = p.name;
+    $('#viewerPrice').textContent = money(p.price);
+    $('#viewerDesc').textContent = p.description;
+    $('#viewerShop').setAttribute('data-id', p.id);
+    v.hidden = false;
+    requestAnimationFrame(function () { v.classList.add('is-open'); });
+    document.body.classList.add('no-scroll');
+    $('#viewerClose').focus();
+  }
+
+  function closeViewer() {
+    var v = $('#viewer');
+    if (v.hidden) return;
+    v.classList.remove('is-open');
+    document.body.classList.remove('no-scroll');
+    setTimeout(function () { v.hidden = true; }, 250);
+    if (viewerReturn && viewerReturn.focus) viewerReturn.focus();
   }
 
   // ---------- drawer ----------
@@ -339,11 +386,11 @@
       var p = productById(l.id);
       return (
         '<li class="line">' +
-        '<img src="' + esc(p.image) + '" alt="" width="72" height="90" />' +
+        '<img src="' + esc(p.thumb) + '" alt="" width="72" height="72" />' +
         '<div class="line-main">' +
         '<div class="line-top"><span class="line-name">' + esc(p.name) + '</span>' +
         '<span class="line-price">' + money(p.price * l.qty) + '</span></div>' +
-        '<span class="line-meta">' + (l.size ? 'Size ' + esc(l.size) + ' · ' : '') + money(p.price) + ' each</span>' +
+        '<span class="line-meta">' + [l.color ? esc(l.color) : '', l.size ? 'Size ' + esc(l.size) : '', money(p.price) + ' each'].filter(Boolean).join(' · ') + '</span>' +
         '<div class="line-actions">' +
         '<div class="qty" aria-label="Quantity">' +
         '<button type="button" data-action="dec" data-i="' + i + '" aria-label="Remove one">&minus;</button>' +
@@ -543,7 +590,7 @@
     var c = state.customer;
     var d = deliveryById(c.delivery);
     var res = await api.createOrder({
-      items: state.cart.map(function (l) { return { sku: l.id, size: l.size, quantity: l.qty }; }),
+      items: state.cart.map(function (l) { return { sku: l.id, size: l.size, color: l.color, quantity: l.qty }; }),
       customer: { name: c.name, phone: normalizePhone(c.phone), email: c.email },
       delivery: {
         method: d.id,
@@ -712,6 +759,11 @@
   }
 
   function onKey(e) {
+    if (!$('#viewer').hidden) {
+      if (e.key === 'Escape') closeViewer();
+      if (e.key === 'Tab') { e.preventDefault(); var b = $all('#viewer button'); b[(b.indexOf(document.activeElement) + 1) % b.length].focus(); }
+      return;
+    }
     if (!isOpen()) return;
     if (e.key === 'Escape') { if (state.step !== 'processing') closeDrawer(); return; }
     if (e.key !== 'Tab') return;
@@ -745,6 +797,13 @@
     $('#year').textContent = new Date().getFullYear();
 
     $('#grid').addEventListener('click', onGridClick);
+    $('#viewerClose').addEventListener('click', closeViewer);
+    $('#viewer').addEventListener('click', function (e) { if (e.target.id === 'viewer') closeViewer(); });
+    $('#viewerShop').addEventListener('click', function () {
+      var card = $('.card[data-id="' + $('#viewerShop').getAttribute('data-id') + '"]');
+      closeViewer();
+      if (card) setTimeout(function () { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); $('.add', card).focus({ preventScroll: true }); }, 260);
+    });
     $('.filters').addEventListener('click', onFilter);
     $('#cartButton').addEventListener('click', function () {
       openDrawer(state.step === 'success' || state.step === 'failed' || state.step === 'processing' ? state.step : 'cart');
