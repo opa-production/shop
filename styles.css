@@ -239,14 +239,18 @@ p {
   margin-left: auto;
 }
 
-.header-nav a {
+.header-nav .nav-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
   opacity: 0.85;
 }
 
-.header-nav a:hover {
+.header-nav .nav-link:hover {
   opacity: 1;
 }
 
@@ -742,46 +746,66 @@ p {
 
 /* ---------- footer ---------- */
 
-.footer {
-  background: var(--charcoal);
-  color: var(--white);
+/* ---------- orders ---------- */
+
+.orders {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.footer .brand-mark--dark {
-  color: var(--white);
+.order {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
 }
 
-.footer-inner {
+.order:first-child {
+  padding-top: 0;
+}
+
+.order-head {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 2rem;
-  max-width: var(--max);
-  margin: 0 auto;
-  padding: 3rem var(--gutter);
+  font-weight: 700;
 }
 
-.footer-legal {
-  margin-top: 1rem;
+.order-meta {
+  margin-top: 0.2rem;
   font-size: 0.8125rem;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--muted);
 }
 
-.footer-links {
+.order-items {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.75rem;
-  align-content: flex-start;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.footer-links a {
+.order-items li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   font-size: 0.875rem;
-  color: rgba(255, 255, 255, 0.75);
-  text-decoration: none;
 }
 
-.footer-links a:hover {
-  color: var(--white);
+.order-items img {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.order-items small {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.orders-hint {
+  margin-top: 1.25rem;
 }
 
 /* ---------- drawer ---------- */
@@ -1336,12 +1360,20 @@ p {
 }
 
 @media (max-width: 640px) {
-  .header-nav {
-    display: none;
+  .header-inner {
+    gap: 1rem;
   }
 
-  .header-inner {
-    justify-content: space-between;
+  .header-nav {
+    gap: 1rem;
+  }
+
+  .brand-mark {
+    height: 1.2rem;
+  }
+
+  .cart-button {
+    padding: 0 0.85rem;
   }
 
   .hero {

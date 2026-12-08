@@ -7,6 +7,7 @@
   var CART_KEY = 'ardena-shop:cart';
   var CUSTOMER_KEY = 'ardena-shop:customer';
   var PENDING_KEY = 'ardena-shop:pending-order';
+  var ORDERS_KEY = 'ardena-shop:orders';
 
   // ---------- small helpers ----------
 
@@ -318,6 +319,7 @@
     processing: 'Payment',
     success: 'Order confirmed',
     failed: 'Payment not completed',
+    orders: 'Your orders',
   };
 
   function render() {
@@ -328,7 +330,7 @@
     var order = ['cart', 'details', 'payment'];
     var idx = order.indexOf(step === 'processing' || step === 'failed' ? 'payment' : step);
     var steps = $('#steps');
-    steps.hidden = step === 'success' || (step === 'cart' && !state.cart.length);
+    steps.hidden = step === 'success' || step === 'orders' || (step === 'cart' && !state.cart.length);
     $all('li', steps).forEach(function (li, i) {
       li.classList.toggle('is-done', i < idx);
       li.classList.toggle('is-current', i === idx);
@@ -336,7 +338,7 @@
       else li.removeAttribute('aria-current');
     });
 
-    var views = { cart: viewCart, details: viewDetails, payment: viewPayment, processing: viewProcessing, success: viewSuccess, failed: viewFailed };
+    var views = { orders: viewOrders, cart: viewCart, details: viewDetails, payment: viewPayment, processing: viewProcessing, success: viewSuccess, failed: viewFailed };
     views[step]();
   }
 
@@ -664,12 +666,56 @@
     state.result = result;
     if (result.status === 'completed') {
       store(PENDING_KEY, null);
+      saveOrder();
       go('success');
       if (!isOpen()) openDrawer('success');
     } else {
       go('failed');
       if (!isOpen()) openDrawer('failed');
     }
+  }
+
+  function saveOrder() {
+    var o = state.order || {};
+    var list = store(ORDERS_KEY) || [];
+    if (list.some(function (x) { return x.number === o.number; })) return;
+    list.unshift({
+      number: o.number,
+      total: o.total,
+      date: new Date().toISOString(),
+      delivery: deliveryAddressText(),
+      items: state.cart.map(function (l) {
+        var p = productById(l.id);
+        return { name: p.name, thumb: p.thumb, color: l.color, size: l.size, qty: l.qty };
+      }),
+    });
+    store(ORDERS_KEY, list.slice(0, 20));
+  }
+
+  function viewOrders() {
+    var list = store(ORDERS_KEY) || [];
+    var body = $('#drawerBody');
+    if (!list.length) {
+      body.innerHTML =
+        '<div class="empty"><p class="empty-title">No orders yet</p>' +
+        '<p>Orders you place on this device show up here.</p>' +
+        '<p>Ordered on another phone? Call or WhatsApp <a href="tel:+254707856829">' + esc(CFG.supportPhone) + '</a> with your order number.</p></div>';
+    } else {
+      body.innerHTML = '<ul class="orders">' + list.map(function (o) {
+        var date = new Date(o.date).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' });
+        return (
+          '<li class="order">' +
+          '<div class="order-head"><span class="order-number">' + esc(o.number) + '</span><span class="order-total">' + money(o.total) + '</span></div>' +
+          '<p class="order-meta">Paid ' + esc(date) + ' · ' + esc(o.delivery) + '</p>' +
+          '<ul class="order-items">' + (o.items || []).map(function (it) {
+            return '<li><img src="' + esc(it.thumb) + '" alt="" width="40" height="40" /><span>' + esc(it.name) +
+              (it.qty > 1 ? ' × ' + it.qty : '') + '<small>' + [it.color, it.size ? 'Size ' + it.size : ''].filter(Boolean).map(esc).join(' · ') + '</small></span></li>';
+          }).join('') + '</ul></li>'
+        );
+      }).join('') + '</ul>' +
+      '<p class="hint orders-hint">Questions about an order? Call or WhatsApp <a href="tel:+254707856829">' + esc(CFG.supportPhone) + '</a>.</p>';
+    }
+    $('#drawerFoot').innerHTML = '';
   }
 
   function resetAfterSuccess() {
@@ -761,7 +807,6 @@
   function init() {
     renderGrid();
     renderCount();
-    $('#year').textContent = new Date().getFullYear();
 
     $('#grid').addEventListener('click', onGridClick);
     $('#viewerClose').addEventListener('click', closeViewer);
@@ -785,6 +830,10 @@
       openDrawer(state.step === 'success' || state.step === 'failed' || state.step === 'processing' ? state.step : 'cart');
     });
     $('#drawerClose').addEventListener('click', closeDrawer);
+    $('#ordersButton').addEventListener('click', function () {
+      if (state.step === 'processing') { openDrawer('processing'); return; }
+      openDrawer('orders');
+    });
     $('#backdrop').addEventListener('click', function () { if (state.step !== 'processing') closeDrawer(); });
     $('#drawerBack').addEventListener('click', function () {
       if (state.step === 'details') { readDetails(); go('cart'); }
