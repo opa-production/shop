@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Payment received | ardena shop</title>
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+      :root { --charcoal: #1d1d1f; --muted: rgba(29, 29, 31, 0.64); }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+        font-family: "Manrope", system-ui, sans-serif;
+        color: var(--charcoal);
+        background: #fff;
+        text-align: center;
+      }
+      h1 { margin: 0 0 0.5rem; font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+      p { margin: 0 0 1.5rem; color: var(--muted); }
+      a {
+        display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.5rem;
+        border-radius: 999px; background: var(--charcoal); color: #fff;
+        font-weight: 600; text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Thanks, we are confirming your payment</h1>
+      <p id="msg">You can close this tab. Your order updates in the ardena shop tab.</p>
+      <a href="/?paid=1" id="back">Back to the shop</a>
+    </main>
+    <script>
+      (function () {
+        var ref = new URLSearchParams(window.location.search).get('reference');
+        if (window.opener && !window.opener.closed) {
+          try {
+            window.opener.postMessage({ type: 'ardena-shop:payment-return', reference: ref }, window.location.origin);
+            setTimeout(function () { window.close(); }, 600);
+          } catch (e) {}
+        } else {
+          // Paystack opened in the shop's own tab: go back and let it check the order.
+          document.getElementById('msg').textContent = 'Taking you back to the shop.';
+          window.location.replace('/?paid=1');
+        }
+      })();
+    </script>
+  </body>
+</html>
