@@ -85,7 +85,6 @@
     paying: false,
     result: null, // { status, message }
     runId: 0,
-    filter: 'all',
   };
 
   function sanitizeCart(cart) {
@@ -183,14 +182,11 @@
   function renderGrid() {
     var grid = $('#grid');
     grid.innerHTML = PRODUCTS.map(function (p) {
-      var hidden = state.filter !== 'all' && p.category !== state.filter;
       return (
-        '<article class="card" data-id="' + esc(p.id) + '"' + (hidden ? ' hidden' : '') + '>' +
+        '<article class="card" data-id="' + esc(p.id) + '">' +
         '<button type="button" class="card-media" data-view="' + esc(p.id) + '" aria-label="View ' + esc(p.name) + '">' +
         '<img src="' + esc(p.thumb) + '" srcset="' + esc(p.thumb) + ' 480w, ' + esc(p.image) + ' 1080w" ' +
         'sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 420px" alt="' + esc(p.name) + '" loading="lazy" width="1080" height="1080" />' +
-        (p.badge ? '<span class="badge">' + esc(p.badge) + '</span>' : '') +
-        '<span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></span>' +
         '</button>' +
         '<div class="card-body">' +
         '<div class="card-row"><h3>' + esc(p.name) + '</h3><span class="price">' + money(p.price) + '</span></div>' +
@@ -762,21 +758,6 @@
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
 
-  function onFilter(e) {
-    var btn = e.target.closest('.filter');
-    if (!btn) return;
-    state.filter = btn.getAttribute('data-filter');
-    $all('.filter').forEach(function (b) {
-      var on = b === btn;
-      b.classList.toggle('is-active', on);
-      b.setAttribute('aria-selected', String(on));
-    });
-    $all('.card').forEach(function (card) {
-      var p = productById(card.getAttribute('data-id'));
-      card.hidden = state.filter !== 'all' && p.category !== state.filter;
-    });
-  }
-
   function init() {
     renderGrid();
     renderCount();
@@ -800,7 +781,6 @@
       closeViewer();
       addToCart(p.id, size ? size.getAttribute('data-size') : null, color ? color.getAttribute('data-color') : null);
     });
-    $('.filters').addEventListener('click', onFilter);
     $('#cartButton').addEventListener('click', function () {
       openDrawer(state.step === 'success' || state.step === 'failed' || state.step === 'processing' ? state.step : 'cart');
     });

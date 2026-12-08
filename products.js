@@ -9,9 +9,8 @@ window.SHOP_PRODUCTS = [
     image: 'assets/products/hoodie.webp',
     thumb: 'assets/products/hoodie-sm.webp',
     description: 'Heavyweight cotton fleece with the ardena mark on the chest and "from anywhere to wherever" across the back.',
-    colors: ['Blue', 'White', 'Navy'],
+    colors: ['Black', 'White', 'Gray'],
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
-    badge: 'Best seller',
   },
   {
     id: 'tee',
@@ -21,7 +20,7 @@ window.SHOP_PRODUCTS = [
     image: 'assets/products/tee.webp',
     thumb: 'assets/products/tee-sm.webp',
     description: 'Soft everyday cotton tee with the ardena logo on the chest.',
-    colors: ['White', 'Navy'],
+    colors: ['Black', 'White', 'Gray'],
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
   },
   {
@@ -50,7 +49,8 @@ window.SHOP_PRODUCTS = [
     price: 1600,
     image: 'assets/products/notebook.webp',
     thumb: 'assets/products/notebook-sm.webp',
-    description: 'Navy hardcover notebook with a blue elastic band and ribbon, paired with a matching ardena pen.',
+    description: 'Hardcover notebook with an elastic band and ribbon, paired with a matching ardena pen.',
+    colors: ['Black', 'White', 'Gray'],
   },
   {
     id: 'wristband',
