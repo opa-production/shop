@@ -184,23 +184,9 @@
     var grid = $('#grid');
     grid.innerHTML = PRODUCTS.map(function (p) {
       var hidden = state.filter !== 'all' && p.category !== state.filter;
-      var colors = p.colors
-        ? '<div class="sizes colors" role="radiogroup" aria-label="Colour for ' + esc(p.name) + '">' +
-          p.colors.map(function (c, i) {
-            return '<button type="button" class="size color' + (i === 0 ? ' is-active' : '') + '" role="radio" aria-checked="' +
-              (i === 0) + '" data-color="' + esc(c) + '"><span class="dot dot--' + esc(c.toLowerCase()) + '"></span>' + esc(c) + '</button>';
-          }).join('') + '</div>'
-        : '';
-      var sizes = p.sizes
-        ? '<div class="sizes" role="radiogroup" aria-label="Size for ' + esc(p.name) + '">' +
-          p.sizes.map(function (s, i) {
-            return '<button type="button" class="size' + (i === 1 ? ' is-active' : '') + '" role="radio" aria-checked="' +
-              (i === 1) + '" data-size="' + esc(s) + '">' + esc(s) + '</button>';
-          }).join('') + '</div>'
-        : (p.colors ? '' : '<div class="sizes sizes--empty">One size</div>');
       return (
         '<article class="card" data-id="' + esc(p.id) + '"' + (hidden ? ' hidden' : '') + '>' +
-        '<button type="button" class="card-media" data-view="' + esc(p.id) + '" aria-label="View the ' + esc(p.name) + ' design">' +
+        '<button type="button" class="card-media" data-view="' + esc(p.id) + '" aria-label="View ' + esc(p.name) + '">' +
         '<img src="' + esc(p.thumb) + '" srcset="' + esc(p.thumb) + ' 480w, ' + esc(p.image) + ' 1080w" ' +
         'sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 420px" alt="' + esc(p.name) + '" loading="lazy" width="1080" height="1080" />' +
         (p.badge ? '<span class="badge">' + esc(p.badge) + '</span>' : '') +
@@ -208,8 +194,6 @@
         '</button>' +
         '<div class="card-body">' +
         '<div class="card-row"><h3>' + esc(p.name) + '</h3><span class="price">' + money(p.price) + '</span></div>' +
-        '<p class="card-desc">' + esc(p.description) + '</p>' +
-        colors + sizes +
         '<button type="button" class="btn btn-dark btn-block add">Add to cart</button>' +
         '</div></article>'
       );
@@ -219,25 +203,11 @@
   function onGridClick(e) {
     var view = e.target.closest('[data-view]');
     if (view) { openViewer(view.getAttribute('data-view')); return; }
-    var size = e.target.closest('.size');
-    if (size) {
-      $all('.size', size.parentNode).forEach(function (b) {
-        b.classList.toggle('is-active', b === size);
-        b.setAttribute('aria-checked', String(b === size));
-      });
-      return;
-    }
     var add = e.target.closest('.add');
     if (!add) return;
-    var card = add.closest('.card');
-    var p = productById(card.getAttribute('data-id'));
-    var activeSize = $('.size.is-active[data-size]', card);
-    var activeColor = $('.size.is-active[data-color]', card);
-    addToCart(
-      p.id,
-      p.sizes ? (activeSize ? activeSize.getAttribute('data-size') : p.sizes[0]) : null,
-      p.colors ? (activeColor ? activeColor.getAttribute('data-color') : p.colors[0]) : null
-    );
+    var p = productById(add.closest('.card').getAttribute('data-id'));
+    if (p.colors || p.sizes) openViewer(p.id);
+    else addToCart(p.id, null, null);
   }
 
   function addToCart(id, size, color) {
@@ -275,11 +245,27 @@
     $('#viewerName').textContent = p.name;
     $('#viewerPrice').textContent = money(p.price);
     $('#viewerDesc').textContent = p.description;
+    $('#viewerOptions').innerHTML = optionGroup('Colour', 'color', p.colors, 0) + optionGroup('Size', 'size', p.sizes, 1);
     $('#viewerShop').setAttribute('data-id', p.id);
+    $('#viewerShop').textContent = 'Add to cart';
     v.hidden = false;
     requestAnimationFrame(function () { v.classList.add('is-open'); });
     document.body.classList.add('no-scroll');
     $('#viewerClose').focus();
+  }
+
+  function optionGroup(label, kind, values, preselect) {
+    if (!values) return '';
+    return (
+      '<div class="opt-group"><p class="opt-label">' + label + '</p>' +
+      '<div class="sizes" role="radiogroup" aria-label="' + label + '">' +
+      values.map(function (v, i) {
+        var on = i === preselect;
+        return '<button type="button" class="size' + (kind === 'color' ? ' color' : '') + (on ? ' is-active' : '') +
+          '" role="radio" aria-checked="' + on + '" data-' + kind + '="' + esc(v) + '">' +
+          (kind === 'color' ? '<span class="dot dot--' + esc(v.toLowerCase()) + '"></span>' : '') + esc(v) + '</button>';
+      }).join('') + '</div></div>'
+    );
   }
 
   function closeViewer() {
@@ -799,10 +785,20 @@
     $('#grid').addEventListener('click', onGridClick);
     $('#viewerClose').addEventListener('click', closeViewer);
     $('#viewer').addEventListener('click', function (e) { if (e.target.id === 'viewer') closeViewer(); });
+    $('#viewerOptions').addEventListener('click', function (e) {
+      var opt = e.target.closest('.size');
+      if (!opt) return;
+      $all('.size', opt.parentNode).forEach(function (b) {
+        b.classList.toggle('is-active', b === opt);
+        b.setAttribute('aria-checked', String(b === opt));
+      });
+    });
     $('#viewerShop').addEventListener('click', function () {
-      var card = $('.card[data-id="' + $('#viewerShop').getAttribute('data-id') + '"]');
+      var p = productById($('#viewerShop').getAttribute('data-id'));
+      var size = $('#viewerOptions .is-active[data-size]');
+      var color = $('#viewerOptions .is-active[data-color]');
       closeViewer();
-      if (card) setTimeout(function () { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); $('.add', card).focus({ preventScroll: true }); }, 260);
+      addToCart(p.id, size ? size.getAttribute('data-size') : null, color ? color.getAttribute('data-color') : null);
     });
     $('.filters').addEventListener('click', onFilter);
     $('#cartButton').addEventListener('click', function () {

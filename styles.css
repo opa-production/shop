@@ -607,7 +607,25 @@ p {
   margin-top: 0;
 }
 
-/* ---------- design viewer ---------- */
+/* ---------- product panel ---------- */
+
+.opt-group {
+  margin-top: 0.5rem;
+}
+
+.opt-label {
+  margin-bottom: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.card-body {
+  gap: 0.85rem;
+}
+
 
 .viewer {
   position: fixed;
